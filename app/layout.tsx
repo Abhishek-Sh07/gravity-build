@@ -3,6 +3,7 @@ import { Manrope, Instrument_Serif } from 'next/font/google'
 import LenisProvider from '@/components/LenisProvider'
 import Preloader from '@/components/Preloader'
 import GravityCursor from '@/components/GravityCursor'
+import GravityScene from '@/components/GravityScene'
 import './globals.css'
 
 const manrope = Manrope({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body>
+        <GravityScene />
         <Preloader />
         <GravityCursor />
         <LenisProvider>{children}</LenisProvider>

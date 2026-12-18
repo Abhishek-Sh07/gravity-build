@@ -71,7 +71,11 @@ export default function ImageSequenceHero() {
       const dw    = bmp.width  * scale
       const dh    = bmp.height * scale
       ctx.clearRect(0, 0, cw, ch)
+      // Filmic grade: soften the AI render's over-sharpness and mute its
+      // over-saturated highlights so the footage sits with the site's look
+      ctx.filter = 'blur(0.7px) saturate(0.75) contrast(0.92) brightness(0.8)'
       ctx.drawImage(bmp, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
+      ctx.filter = 'none'
     }
 
     // ── rAF loop: only redraws when frame index actually changes ──────────
@@ -104,6 +108,10 @@ export default function ImageSequenceHero() {
     }
 
     // ── ScrollTrigger ─────────────────────────────────────────────────────
+    // One-time signal once the dive-through is (nearly) complete: the
+    // GravityScene drops the 3D logo in, then HeroSection reveals its copy.
+    let revealFired = false
+
     const st = ScrollTrigger.create({
       trigger:    wrapper,
       start:      'top top',
@@ -152,6 +160,15 @@ export default function ImageSequenceHero() {
           heroStage.style.opacity   = String(out)
           heroStage.style.transform = `scale(${0.9 + 0.1 * out})`
         }
+
+        if (out > 0.88 && !revealFired) {
+          revealFired = true
+          // Flag + event: the event can fire synchronously during this
+          // component's mount (reload with restored scroll), before sibling
+          // components attach listeners — they check the flag on mount.
+          ;(window as { __gravityRevealed?: boolean }).__gravityRevealed = true
+          window.dispatchEvent(new Event('gravity:hero-reveal'))
+        }
       },
     })
 
@@ -172,15 +189,18 @@ export default function ImageSequenceHero() {
         <div ref={smokeOneRef} className="hero-smoke hero-smoke-one" />
         <div ref={smokeTwoRef} className="hero-smoke hero-smoke-two" />
         <div ref={overlayRef} className="dark-overlay" />
+        <div className="seq-grade" aria-hidden="true" />
+        <div className="seq-grain" aria-hidden="true" />
         <div ref={copyRef} className="hero-copy">
-          <span className="hero-kicker">Branding, UI/UX, and websites crafted with clarity, depth, and motion.</span>
-          <h1>We turn ideas into<br />digital brands.</h1>
+          <span className="hero-kicker">Strategy · Branding · Websites · Marketing</span>
+          <h1>We build digital<br />brands that grow.</h1>
+          <p className="hero-subtitle">From brand identity and websites to SEO and digital marketing, we help businesses build a stronger online presence.</p>
           <div className="hero-actions">
             <a href="#contact" className="hero-btn hero-btn-primary gb-button gb-magnetic" data-cursor="button">
               <span className="gb-button__border" aria-hidden="true" />
               <span className="gb-button__ripple" aria-hidden="true"><span /></span>
               <span className="gb-button__title">
-                <span data-text="Start a Project">Start a Project</span>
+                <span data-text="Schedule a Free Call">Schedule a Free Call</span>
               </span>
             </a>
           </div>

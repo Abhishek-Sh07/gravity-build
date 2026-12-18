@@ -1,0 +1,10 @@
+<svg width="1680" height="480" viewBox="0 0 1680 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Gravity Studio Horizontal Lockup - White</title>
+  <rect x="80" y="80" width="320" height="320" rx="76" fill="#FFCF00"/>
+  <g transform="translate(80 80) scale(0.3125)" fill="#000000">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M512 312C439.65 312 381 370.65 381 443C381 515.35 439.65 574 512 574C584.35 574 643 515.35 643 443C643 370.65 584.35 312 512 312ZM512 390C482.729 390 459 413.729 459 443C459 472.271 482.729 496 512 496C541.271 496 565 472.271 565 443C565 413.729 541.271 390 512 390Z"/>
+    <rect x="506" y="312" width="154" height="78" rx="39"/>
+    <path d="M356 620H586C628.366 620 661.802 646.191 671 686H422C385.549 686 356 656.451 356 620Z"/>
+  </g>
+  <text x="472" y="278" fill="#FFFFFF" font-family="Nimbus Sans, Helvetica, Arial, sans-serif" font-size="106" letter-spacing="0"><tspan font-weight="700">Gravity</tspan><tspan dx="28" font-weight="400">Studio</tspan></text>
+</svg>

@@ -62,10 +62,12 @@ function MarkIcon({ mark, brand }: { mark: Mark; brand?: boolean }) {
 
 function BrandMark() {
   return (
-    <svg className="apart-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2 22 12 12 22 2 12Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M12 7 17 12 12 17 7 12Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
+    <img
+      className="apart-brand-mark"
+      src="/images/brand/gravity-mark-brand.svg"
+      alt=""
+      aria-hidden="true"
+    />
   )
 }
 
@@ -104,7 +106,33 @@ export default function ApartSection() {
         .to({}, { duration: 0.4 }, 0.6)
     }, ref)
 
-    return () => ctx.revert()
+    // ── Mouse-follow 3D tilt on the glass card ────────────────────────────
+    const card = ref.current?.querySelector<HTMLElement>('.apart-card')
+    let onMove: ((e: PointerEvent) => void) | null = null
+    let onLeave: (() => void) | null = null
+    if (card && !reduced) {
+      gsap.set(card, { transformPerspective: 1100 })
+      const toRx = gsap.quickTo(card, 'rotationX', { duration: 0.55, ease: 'power3.out' })
+      const toRy = gsap.quickTo(card, 'rotationY', { duration: 0.55, ease: 'power3.out' })
+      onMove = (e: PointerEvent) => {
+        const r = card.getBoundingClientRect()
+        const px = (e.clientX - r.left) / r.width - 0.5
+        const py = (e.clientY - r.top) / r.height - 0.5
+        toRy(px * 7)   // hover a side → card tilts toward it
+        toRx(-py * 5)
+      }
+      onLeave = () => { toRx(0); toRy(0) }
+      card.addEventListener('pointermove', onMove)
+      card.addEventListener('pointerleave', onLeave)
+    }
+
+    return () => {
+      if (card && onMove && onLeave) {
+        card.removeEventListener('pointermove', onMove)
+        card.removeEventListener('pointerleave', onLeave)
+      }
+      ctx.revert()
+    }
   }, [])
 
   return (

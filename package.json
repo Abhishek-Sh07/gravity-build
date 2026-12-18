@@ -9,11 +9,13 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.1",
+    "@types/three": "^0.185.0",
     "gsap": "^3.12.5",
     "lenis": "^1.1.14",
     "next": "^15.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@types/node": "^20",

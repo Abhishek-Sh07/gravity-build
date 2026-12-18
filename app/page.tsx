@@ -1,5 +1,4 @@
 import Header from '@/components/Header'
-import HeroVideoBackground from '@/components/HeroVideoBackground'
 import ImageSequenceHero from '@/components/ImageSequenceHero'
 import HeroSection from '@/components/HeroSection'
 import ClientsSection from '@/components/ClientsSection'
@@ -13,7 +12,6 @@ import Footer from '@/components/Footer'
 export default function Home() {
   return (
     <main>
-      <HeroVideoBackground />
       <Header />
       <ImageSequenceHero />
       <HeroSection />

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const NAV = ['Work', 'Services', 'About', 'Blog', 'Contact'] as const
+const NAV = ['Work', 'Services', 'About', 'Journal', 'Contact'] as const
 
 export default function Header() {
   const [hidden, setHidden] = useState(false)

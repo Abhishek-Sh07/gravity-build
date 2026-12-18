@@ -54,44 +54,66 @@ export default function HeroSection() {
   }, [])
 
   // ── GSAP entrance animation ──────────────────────────────────────────────
+  // The copy stays hidden until the intro's dive-through fires
+  // gravity:hero-reveal — the 3D logo drops in first (GravityScene), then
+  // the headline follows once it has (almost) landed.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    let played = false
+    let play: () => void = () => {} // assigned synchronously in the context below
+
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.2 })
+      gsap.set('.hs-line',   { yPercent: 112 })
+      gsap.set('.hs-thumb',  { opacity: 0, scale: 0.76, rotateZ: -7 })
+      gsap.set('.hs-scroll', { opacity: 0, y: 14 })
 
-      tl.from('.hs-line', {
-        yPercent: 112,
-        duration: 1.35,
-        stagger:  0.13,
-        ease:     'power4.out',
-      })
+      play = () => {
+        if (played) return
+        played = true
 
-      tl.from('.hs-thumb', {
-        opacity:  0,
-        scale:    0.76,
-        rotateZ: -7,
-        duration: 0.9,
-        ease:     'back.out(1.3)',
-      }, '-=0.62')
+        // delay ≈ the logo's 1.7s drop minus an overlap, so the text rises
+        // while the mark settles
+        const tl = gsap.timeline({ delay: 1.0 })
 
-      tl.from('.hs-meta', {
-        opacity:  0,
-        y:        20,
-        duration: 0.95,
-        stagger:  0.07,
-        ease:     'power3.out',
-      }, '-=0.82')
+        tl.to('.hs-line', {
+          yPercent: 0,
+          duration: 1.35,
+          stagger:  0.13,
+          ease:     'power4.out',
+        })
 
-      tl.from('.hs-scroll', {
-        opacity:  0,
-        y:        14,
-        duration: 0.8,
-        ease:     'power3.out',
-      }, '-=0.50')
+        tl.to('.hs-thumb', {
+          opacity:  1,
+          scale:    1,
+          rotateZ:  0,
+          duration: 0.9,
+          ease:     'back.out(1.3)',
+        }, '-=0.62')
+
+        tl.to('.hs-scroll', {
+          opacity:  1,
+          y:        0,
+          duration: 0.8,
+          ease:     'power3.out',
+        }, '-=0.50')
+      }
     }, sectionRef)
 
-    return () => ctx.revert()
+    const onReveal = () => play()
+    window.addEventListener('gravity:hero-reveal', onReveal)
+    // Reveal already happened before we mounted (reload mid-page)
+    if ((window as { __gravityRevealed?: boolean }).__gravityRevealed) play()
+    // No intro on this page (deep link / fast nav) → reveal on our own
+    const fallback = window.setTimeout(() => {
+      if (!document.querySelector('.sequence-scroll-wrapper')) play()
+    }, 900)
+
+    return () => {
+      window.removeEventListener('gravity:hero-reveal', onReveal)
+      window.clearTimeout(fallback)
+      ctx.revert()
+    }
   }, [])
 
   return (
@@ -106,6 +128,7 @@ export default function HeroSection() {
     >
     <section
       ref={sectionRef}
+      data-gravity-anchor
       className="w-full overflow-hidden"
       style={{
         height: '100svh',
@@ -187,6 +210,7 @@ export default function HeroSection() {
                     display:  'inline-block',
                     overflow: 'hidden',
                     height:   '0.91em',
+                    color:    '#FFCF00', // rotating word in Gravity Yellow
                   }}
                 >
                   <span className="hs-rot-col block" style={{ willChange: 'transform' }}>
